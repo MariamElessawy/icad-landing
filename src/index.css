@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@font-face {
+  font-family: "Coolvetica";
+  src: url("public/fonts/CoolveticaRgCond.otf") format("truetype");
+  font-weight: normal;
+  font-display: swap;
+}
+body {
+  margin: 0;
+}
