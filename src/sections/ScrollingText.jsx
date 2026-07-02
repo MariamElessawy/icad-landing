@@ -1,29 +1,33 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 const ScrollingText = () => {
     const sectionRef = useRef(null);
-    const [progress, setProgress] = useState(0);
+    const rowRef = useRef(null);
 
     useEffect(() => {
-        const handleScroll = () => {
-            const el = sectionRef.current;
-            if (!el) return;
-            const rect = el.getBoundingClientRect();
-            // start counting when the section ENTERS the bottom of the screen,
-            // finish when it LEAVES the top — full travel across the viewport
-            const total = el.offsetHeight + window.innerHeight
-            const scrolled = Math.min(Math.max(window.innerHeight - rect.top, 0), total)
-            setProgress(total > 0 ? scrolled / total : 0);
+        let t = false;
+        const onScroll = () => {
+            if (t) return; t = true;
+            requestAnimationFrame(() => {
+                const el = sectionRef.current;
+                if (el && rowRef.current) {
+                    const rect = el.getBoundingClientRect();
+                    const total = el.offsetHeight + window.innerHeight;
+                    const scrolled = Math.min(Math.max(window.innerHeight - rect.top, 0), total);
+                    const progress = total > 0 ? scrolled / total : 0;
+                    // write transform directly to DOM — no setState, no re-render
+                    rowRef.current.style.transform = `translate3d(-${progress * 20}%, 0, 0)`;
+                }
+                t = false;
+            });
         };
-        window.addEventListener("scroll", handleScroll);
-        handleScroll(); // run once on load
-        return () => window.removeEventListener("scroll", handleScroll);
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+        return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
     return (
-        // tall section = scroll room. Bigger = slower scroll.
-        <section ref={sectionRef} style={{ height: "60vh", background: "#09090B"}}>
-            {/* sticky stage that pins while you scroll */}
+        <section ref={sectionRef} style={{ height: "35vh", background: "#09090B" }}>
             <div style={{
                 position: "sticky",
                 top: 0,
@@ -32,23 +36,21 @@ const ScrollingText = () => {
                 alignItems: "center",
                 overflow: "hidden",
             }}>
-                {/* the row slides left based on progress. Lower multiplier = slower travel. */}
-                <div style={{
+                <div ref={rowRef} style={{
                     display: "flex",
                     whiteSpace: "nowrap",
-                    transform: `translateX(-${progress * 20}%)`,
-                    transition: "transform 0.1s linear",
+                    willChange: "transform",
                 }}>
                     {["SELECTED WORKS", "SELECTED WORKS", "SELECTED WORKS", "SELECTED WORKS"].map((word, i) => (
                         <span key={i} style={{ display: "flex", alignItems: "center" }}>
                             <span style={{
-                                fontSize: "12rem",
+                                fontSize: "clamp(4rem, 14vw, 12rem)",
                                 fontWeight: 800,
                                 color: "#1c1c1f",
                                 lineHeight: 1,
                                 fontFamily: "sans-serif",
                             }}>{word}</span>
-                            <span style={{ color: "#444", fontSize: "3rem", margin: "0 40px" }}>+</span>
+                            <span style={{ color: "#444", fontSize: "clamp(1.5rem, 4vw, 3rem)", margin: "0 40px" }}>+</span>
                         </span>
                     ))}
                 </div>

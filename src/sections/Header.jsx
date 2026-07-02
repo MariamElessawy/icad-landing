@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import icadLogo from "../assets/icad.webp";
+import { useNavigate } from "react-router";
 
 const Header = ({ onEnquire }) => {
     const [isMobile, setIsMobile] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+    const navigate = useNavigate();
 
     useEffect(() => {
         const check = () => setIsMobile(window.innerWidth < 768);
@@ -20,7 +22,11 @@ const Header = ({ onEnquire }) => {
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
-    const links = ["Projects", "About Us", "Services"];
+    const links = [
+        { label: "Projects", path: "/projects" },
+        { label: "About Us", path: "/about" },
+        { label: "Services", path: "/services" },
+    ];
 
     return (
         <header style={{
@@ -37,41 +43,37 @@ const Header = ({ onEnquire }) => {
             backdropFilter: scrolled ? "blur(8px)" : "none",
             transition: "background 0.4s ease",
         }}>
-            {/* logo */}
-            {/*<a href="#" style={{*/}
-            {/*    color: "white",*/}
-            {/*    fontSize: isMobile ? "1.2rem" : "1.4rem",*/}
-            {/*    fontWeight: 700,*/}
-            {/*    letterSpacing: "0.2em",*/}
-            {/*    textDecoration: "none",*/}
-            {/*    fontFamily: "'Coolvetica', sans-serif",*/}
-            {/*}}>ICAD</a>*/}
-            <a href="#" style={{ display: "flex", alignItems: "center" }}>
+            {/* logo → home */}
+            <a onClick={() => navigate("/")} style={{ display: "flex", alignItems: "center", cursor: "pointer" }}>
                 <img
                     src={icadLogo}
                     alt="ICAD"
                     style={{
-                        height: isMobile ? "28px" : "36px",   // control size with height
+                        height: isMobile ? "28px" : "36px",
                         width: "auto",
                         display: "block",
                     }}
                 />
             </a>
+
             {/* DESKTOP nav */}
             {!isMobile && (
                 <nav style={{ display: "flex", alignItems: "center", gap: "40px" }}>
                     {links.map((link) => (
-                        <a key={link} href="#" style={{
-                            color: "white",
-                            textDecoration: "none",
-                            fontSize: "0.85rem",
-                            letterSpacing: "0.1em",
-                            opacity: 0.85,
-                            transition: "opacity 0.2s ease",
-                        }}
+                        <a key={link.label}
+                           onClick={() => navigate(link.path)}
+                           style={{
+                               color: "white",
+                               textDecoration: "none",
+                               fontSize: "0.85rem",
+                               letterSpacing: "0.1em",
+                               opacity: 0.85,
+                               cursor: "pointer",
+                               transition: "opacity 0.2s ease",
+                           }}
                            onMouseOver={(e) => e.currentTarget.style.opacity = "0.5"}
                            onMouseOut={(e) => e.currentTarget.style.opacity = "1"}
-                        >{link}</a>
+                        >{link.label}</a>
                     ))}
                     <button onClick={onEnquire} style={{
                         background: "white",
@@ -86,7 +88,7 @@ const Header = ({ onEnquire }) => {
                 </nav>
             )}
 
-            {/* MOBILE hamburger */}
+            {/* MOBILE hamburger — only toggles the menu */}
             {isMobile && (
                 <button onClick={() => setMenuOpen(!menuOpen)} style={{
                     background: "transparent", border: "none", cursor: "pointer",
@@ -114,10 +116,12 @@ const Header = ({ onEnquire }) => {
                 }}>
                     <style>{`@keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }`}</style>
                     {links.map((link) => (
-                        <a key={link} href="#" onClick={() => setMenuOpen(false)} style={{
-                            color: "white", textDecoration: "none",
-                            fontSize: "1.1rem", letterSpacing: "0.1em",
-                        }}>{link}</a>
+                        <a key={link.label}
+                           onClick={() => { setMenuOpen(false); navigate(link.path); }}
+                           style={{
+                               color: "white", textDecoration: "none",
+                               fontSize: "1.1rem", letterSpacing: "0.1em", cursor: "pointer",
+                           }}>{link.label}</a>
                     ))}
                     <button onClick={() => { setMenuOpen(false); onEnquire(); }} style={{
                         background: "white", color: "#09090B", border: "none",

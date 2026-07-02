@@ -1,27 +1,24 @@
-import Hero from "./sections/Hero";
-import Services from "./sections/Services";
-import ScrollingText from "./sections/ScrollingText";
-import OurClients from "./sections/OurClients";
-import Testimonials from "./assets/testimonials.jsx";
-import Contact from "./sections/Contact";
-import Footer from "./sections/Footer";
-import Header from "./sections/Header";
+import { Routes, Route } from "react-router";
 import { useState } from "react";
+import Home from "./Home";
+import About from "./sections/About";
+// import Contact from "./sections/Contact";
+
 function App() {
     const [contactOpen, setContactOpen] = useState(false);
-  return (
-      <>
-        <Hero />
-          <Header onEnquire={() => setContactOpen(true)} />
-          <Services onEnquire={() => setContactOpen(true)} />
-          <ScrollingText />
-          <OurClients   />
-          <Testimonials />
-          <Contact isOpen={contactOpen} onClose={() => setContactOpen(false)} />
-          <Footer onEnquire={() => setContactOpen(true)} />
-        {/*<section style={{ height: "100vh" }} />*/}
-      </>
-  );
+    const openContact = () => setContactOpen(true);
+
+    return (
+        <>
+            <Routes>
+                <Route path="/" element={<Home onEnquire={openContact} />} />
+                <Route path="/about" element={<About onEnquire={openContact} />} />
+            </Routes>
+
+            {/* Modal lives above the routes so it overlays every page */}
+            {/* <Contact isOpen={contactOpen} onClose={() => setContactOpen(false)} /> */}
+        </>
+    );
 }
 
 export default App;
